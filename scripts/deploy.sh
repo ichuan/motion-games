@@ -23,22 +23,13 @@ echo "Building gesture-painter..."
 pnpm build:painter
 
 echo "Deploying to games.981234.xyz..."
+target=ind:/srv/www/games
 # Hub (static HTML + PWA assets) → root
-rsync -avz apps/hub/index.html apps/hub/manifest.json apps/hub/icon.svg dev:/srv/games.981234.xyz/
-# Balloon popper → /balloon-popper/
-rsync -avz --delete apps/game-balloon-popper/dist/ dev:/srv/games.981234.xyz/balloon-popper/
-# Roaring motorbike → /roaring-motorbike/
-rsync -avz --delete apps/game-roaring-motorbike/dist/ dev:/srv/games.981234.xyz/roaring-motorbike/
-# Physics sandbox → /physics-sandbox/
-rsync -avz --delete apps/game-physics-sandbox/dist/ dev:/srv/games.981234.xyz/physics-sandbox/
+rsync -avz --chmod=D755,F644 apps/hub/index.html apps/hub/manifest.json apps/hub/icon.svg "$target/"
 
-# Stick hero → /stick-hero/
-rsync -avz --delete apps/game-stick-hero/dist/ dev:/srv/games.981234.xyz/stick-hero/
-# Magic hand → /magic-hand/
-rsync -avz --delete apps/game-magic-hand/dist/ dev:/srv/games.981234.xyz/magic-hand/
-# Water Jutsu → /water-jutsu/
-rsync -avz --delete apps/game-water-jutsu/dist/ dev:/srv/games.981234.xyz/water-jutsu/
-# Gesture Painter → /gesture-painter/
-rsync -avz --delete apps/game-gesture-painter/dist/ dev:/srv/games.981234.xyz/gesture-painter/
+# Keep --delete scoped to each game so the shared /models/ directory survives.
+for game in balloon-popper roaring-motorbike physics-sandbox stick-hero magic-hand water-jutsu gesture-painter; do
+  rsync -avz --chmod=D755,F644 --delete "apps/game-$game/dist/" "$target/$game/"
+done
 
 echo "Done! https://games.981234.xyz"

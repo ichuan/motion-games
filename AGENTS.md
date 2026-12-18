@@ -52,7 +52,13 @@ There is no root-level unified `build` or `test` script.
 
 ## Deployment
 
-`pnpm deploy` / `bash scripts/deploy.sh` builds all games and rsyncs to `dev:/srv/games.981234.xyz/`.
+`pnpm run deploy` / `bash scripts/deploy.sh` builds all games and rsyncs to `ind:/srv/www/games/`. The shared `models/` directory is provisioned separately on the server.
+
+With Windows-installed dependencies, run this command from PowerShell to use Windows Node.js for the build and WSL for rsync.
+
+```powershell
+wsl.exe --exec bash -c 'pnpm() { cmd.exe /d /c pnpm "$@"; }; source scripts/deploy.sh'
+```
 
 Do not deploy without an explicit deploy request. The script uses `rsync --delete`.
 
